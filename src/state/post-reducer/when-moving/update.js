@@ -1,66 +1,39 @@
 // @flow
-import type { Position } from 'css-box-model';
-import type {
-  DraggableDimension,
-  DraggingState,
-  ClientPositions,
-  PagePositions,
-  DragPositions,
-  DragImpact,
-  Viewport,
-  DimensionMap,
-  StateWhenUpdatesAllowed,
-  DroppableDimensionMap,
-} from '../../../types';
 import getDragImpact from '../../get-drag-impact';
 import { add, subtract } from '../../position';
 import recomputePlaceholders from '../../recompute-placeholders';
 
-type Args = {|
-  state: StateWhenUpdatesAllowed,
-  clientSelection?: Position,
-  dimensions?: DimensionMap,
-  viewport?: Viewport,
-  // force a custom drag impact
-  impact?: ?DragImpact,
-  // provide a scroll jump request (optionally provided - and can be null)
-  scrollJumpRequest?: ?Position,
-|};
-
-export default ({
-  state,
-  clientSelection: forcedClientSelection,
-  dimensions: forcedDimensions,
-  viewport: forcedViewport,
-  impact: forcedImpact,
-  scrollJumpRequest,
-}: Args): StateWhenUpdatesAllowed => {
+export default ({ state, clientSelection: forcedClientSelection, dimensions: forcedDimensions, viewport: forcedViewport, impact: forcedImpact, scrollJumpRequest, }) => {
   // DRAGGING: can update position and impact
   // COLLECTING: can update position but cannot update impact
 
-  const viewport: Viewport = forcedViewport || state.viewport;
-  const dimensions: DimensionMap = forcedDimensions || state.dimensions;
-  const clientSelection: Position =
+  const viewport = forcedViewport || state.viewport;
+  const dimensions = forcedDimensions || state.dimensions;
+  // 网格吸附功能：将拖拽位置吸附到固定网格
+  const GRID_SIZE = 20; // 定义网格大小为20px
+  const rawClientSelection =
     forcedClientSelection || state.current.client.selection;
+  // 将坐标吸附到最近的网格点
+  const clientSelection = {
+    x: Math.round(rawClientSelection.x / GRID_SIZE) * GRID_SIZE,
+    y: Math.round(rawClientSelection.y / GRID_SIZE) * GRID_SIZE,
+  };
 
-  const offset: Position = subtract(
-    clientSelection,
-    state.initial.client.selection,
-  );
+  const offset = subtract(clientSelection, state.initial.client.selection);
 
-  const client: ClientPositions = {
+  const client = {
     offset,
     selection: clientSelection,
     borderBoxCenter: add(state.initial.client.borderBoxCenter, offset),
   };
 
-  const page: PagePositions = {
+  const page = {
     selection: add(client.selection, viewport.scroll.current),
     borderBoxCenter: add(client.borderBoxCenter, viewport.scroll.current),
     offset: add(client.offset, viewport.scroll.diff.value),
   };
 
-  const current: DragPositions = {
+  const current = {
     client,
     page,
   };
@@ -77,10 +50,9 @@ export default ({
     };
   }
 
-  const draggable: DraggableDimension =
-    dimensions.draggables[state.critical.draggable.id];
+  const draggable = dimensions.draggables[state.critical.draggable.id];
 
-  const newImpact: DragImpact =
+  const newImpact =
     forcedImpact ||
     getDragImpact({
       pageOffset: page.offset,
@@ -92,7 +64,7 @@ export default ({
       afterCritical: state.afterCritical,
     });
 
-  const withUpdatedPlaceholders: DroppableDimensionMap = recomputePlaceholders({
+  const withUpdatedPlaceholders = recomputePlaceholders({
     draggable,
     impact: newImpact,
     previousImpact: state.impact,
@@ -100,7 +72,7 @@ export default ({
     droppables: dimensions.droppables,
   });
   // dragging!
-  const result: DraggingState = {
+  const result = {
     ...state,
     current,
     dimensions: {

@@ -1,13 +1,13 @@
 {
   "dist/react-beautiful-dnd.js": {
-    "bundled": 364998,
-    "minified": 133574,
-    "gzipped": 39437
+    "bundled": 368637,
+    "minified": 135402,
+    "gzipped": 39927
   },
   "dist/react-beautiful-dnd.min.js": {
-    "bundled": 306810,
-    "minified": 108365,
-    "gzipped": 31340
+    "bundled": 310405,
+    "minified": 110171,
+    "gzipped": 31856
   },
   "dist/react-beautiful-dnd.esm.js": {
     "bundled": 240910,

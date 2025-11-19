@@ -10,6 +10,7 @@ import {
   beforeInitialCapture,
 } from '../action-creators';
 import validateDimensions from './util/validate-dimensions';
+import { crossPageDragManager } from '../cross-page-drag';
 
 export default (marshal: DimensionMarshal) => ({
   getState,

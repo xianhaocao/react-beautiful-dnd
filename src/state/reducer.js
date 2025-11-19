@@ -30,6 +30,7 @@ import refreshSnap from './post-reducer/when-moving/refresh-snap';
 import getLiftEffect from './get-lift-effect';
 import patchDimensionMap from './patch-dimension-map';
 import publishWhileDraggingInVirtual from './publish-while-dragging-in-virtual';
+import { crossPageDragManager } from './cross-page-drag';
 
 const isSnapping = (state: StateWhenUpdatesAllowed): boolean =>
   state.movementMode === 'SNAP';
@@ -140,6 +141,9 @@ export default (state: State = idle, action: Action): State => {
       forceShouldAnimate: null,
     };
 
+    // 广播拖拽开始
+    crossPageDragManager.broadcastDragStarted(result);
+
     return result;
   }
 
@@ -197,12 +201,17 @@ export default (state: State = idle, action: Action): State => {
       return state;
     }
 
-    return update({
+    const newState = update({
       state,
       clientSelection,
       // If we are snap moving - manual movements should not update the impact
       impact: isSnapping(state) ? state.impact : null,
     });
+
+    // 广播拖拽移动
+    crossPageDragManager.broadcastDragMoved(newState);
+
+    return newState;
   }
 
   if (action.type === 'UPDATE_DROPPABLE_SCROLL') {
@@ -445,6 +454,9 @@ export default (state: State = idle, action: Action): State => {
   // We can simply return to the idle state
   if (action.type === 'DROP_COMPLETE') {
     const { completed } = action.payload;
+
+    // 广播拖拽结束
+    crossPageDragManager.broadcastDragEnded({ completed });
 
     return {
       phase: 'IDLE',
